@@ -1,95 +1,883 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>KOUBIYA'S FERM — Accueil</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0e1915">
+  <meta name="description" content="AGRI MANAGER — Application web PWA de gestion commerciale agricole hors ligne : achats, ventes, stocks, dépenses, créances, factures PDF et rapports.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AGRI MANAGER">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>AGRI MANAGER — Gestion commerciale agricole</title>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
+  <div class="app">
+    <aside class="sidebar" aria-label="Navigation principale">
       <div class="brand">
-        <img src="logo.png" alt="KOUBIYA'S logo">
+        <div class="logo"><img src="icons/icon-192.png" alt="Logo AGRI MANAGER"></div>
         <div>
-          <h1>KOUBIYA'S FERM</h1>
-          <div style="color:var(--muted);font-size:13px">Vente de bétail — Prix unitaire : <strong class="badge">450 000 FCFA</strong></div>
+          <b>AGRI MANAGER</b>
+          <small>GESTION AGRICOLE v2.0</small>
         </div>
       </div>
-      <nav class="nav">
-        <a href="index.html">Accueil</a>
-        <a href="boutique.html">Boutique</a>
-        <a href="apropos.html">À propos</a>
-        <a href="contact.html">Contact</a>
+      <div class="navlabel">MENU PRINCIPAL</div>
+      <nav class="nav" id="nav">
+        <button class="active" data-page="dashboard" type="button">
+          <span class="ico" aria-hidden="true">▦</span>Tableau de bord
+        </button>
+        <button data-page="purchases" type="button">
+          <span class="ico" aria-hidden="true">＋</span>Achats
+        </button>
+        <button data-page="sales" type="button">
+          <span class="ico" aria-hidden="true">↗</span>Ventes
+          <span class="badge hidden" id="nav-debt-badge">0</span>
+        </button>
+        <button data-page="expenses" type="button">
+          <span class="ico" aria-hidden="true">−</span>Dépenses
+        </button>
+        <button data-page="stock" type="button">
+          <span class="ico" aria-hidden="true">▤</span>Stocks &amp; Produits
+          <span class="badge hidden" id="nav-stock-badge">0</span>
+        </button>
+        <button data-page="contacts" type="button">
+          <span class="ico" aria-hidden="true">♙</span>Contacts
+        </button>
+        <button data-page="invoices" type="button">
+          <span class="ico" aria-hidden="true">▧</span>Factures
+        </button>
+        <button data-page="reports" type="button">
+          <span class="ico" aria-hidden="true">▥</span>Rapports
+        </button>
+        <button data-page="settings" type="button">
+          <span class="ico" aria-hidden="true">⚙</span>Paramètres
+        </button>
       </nav>
-    </header>
+      <div class="sidefoot">
+        <button class="operator-chip" type="button" id="operatorSwitchBtn" title="Changer d'opérateur ou verrouiller">
+          <span id="sidebarOperator">Opérateur : Admin</span>
+          <span aria-hidden="true">⇄</span>
+        </button>
+        <span>Mode local hors ligne · Sauvegardes JSON</span>
+      </div>
+    </aside>
 
-    <section class="hero">
-      <div>
-        <h2 class="lead">Bœufs de qualité — Goudali & Azawak<br>Livraison régionale • Paiement Mobile Money</h2>
-        <p>Nous sélectionnons des animaux robustes, sains et adaptés à l'embouche. Achetez en toute confiance chez KOUBIYA'S FERM.</p>
-        <div style="margin-top:12px">
-          <a class="cta" href="boutique.html">Voir la boutique</a>
+    <main class="main">
+      <header class="top">
+        <div>
+          <div class="crumb">AGRI MANAGER / <span id="crumb">TABLEAU DE BORD</span></div>
+          <h1 id="pagetitle">Tableau de bord</h1>
         </div>
-        <div style="margin-top:18px" class="form">
-          <h4 style="margin:0 0 8px 0;color:#fff">Commande rapide</h4>
-          <form id="quickOrder">
-            <input class="input" id="qname" placeholder="Nom complet" required>
-            <input class="input" id="qphone" placeholder="+223 96 94 70 45" required>
-            <select class="input" id="qtype">
-              <option value="goudali">Goudali</option>
-              <option value="azawak">Azawak</option>
-              <option value="croise">Monbelier</option>
-              <option value="croise">Croisé</option>
-            </select>
-            <button class="btn" type="button" id="orderBtn">Demander disponibilité</button>
-            <div id="quickResult" style="margin-top:8px;color:var(--muted)"></div>
+        <div class="topright">
+          <span class="status" id="online">● Local prêt</span>
+          <button class="iconbtn" id="themeToggle" type="button" title="Changer de thème clair/sombre" aria-label="Changer de thème">◐</button>
+          <button class="iconbtn" id="lockBtn" type="button" title="Verrouiller l'application" aria-label="Verrouiller">🔒</button>
+          <button class="avatar" id="avatarBtn" type="button" title="Profil opérateur">AD</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="welcome">
+          <div>
+            <h2 id="welcomeTitle">Bienvenue sur AGRI MANAGER</h2>
+            <p>Votre activité agricole, pilotée avec précision — achats, stocks, créances et marges en direct.</p>
+          </div>
+          <div class="welcome-right">
+            <div class="date" id="today"></div>
+            <div class="actions">
+              <button class="btn sm primary" type="button" data-nav="purchases">＋ Achat</button>
+              <button class="btn sm" type="button" data-nav="sales">↗ Vente</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dashAlerts"></div>
+
+        <div class="grid">
+          <div class="card metric">
+            <div>
+              <label>Achats + frais</label>
+              <strong id="capital">0 FCFA</strong>
+              <small id="capitalSub">Capital engagé cumulé</small>
+            </div>
+            <div class="icon" aria-hidden="true">◈</div>
+          </div>
+          <div class="card metric">
+            <div>
+              <label>Chiffre d'affaires</label>
+              <strong id="revenue">0 FCFA</strong>
+              <small id="revenueSub">Créances : 0 FCFA</small>
+            </div>
+            <div class="icon gold" aria-hidden="true">↗</div>
+          </div>
+          <div class="card metric">
+            <div>
+              <label>Valeur du stock</label>
+              <strong id="stockValueDash">0 FCFA</strong>
+              <small id="stockkg">0 unités disponibles</small>
+            </div>
+            <div class="icon blue" aria-hidden="true">▤</div>
+          </div>
+          <div class="card metric">
+            <div>
+              <label>Résultat net estimé</label>
+              <strong id="profit">0 FCFA</strong>
+              <small id="profitSub">Marge brute − charges générales</small>
+            </div>
+            <div class="icon" aria-hidden="true">◆</div>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="card">
+            <div class="cardhead">
+              <h3>Activité commerciale (6 derniers mois)</h3>
+              <div class="legend">
+                <span><i class="dot"></i>Achats</span>
+                <span><i class="dot gold"></i>Ventes</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart" id="chart"></div>
+              <div class="chart-labels" id="chartLabels"></div>
+              <div class="chart-meta">
+                <span>Survolez une barre pour voir le détail mensuel</span>
+                <span id="chartUnit">Montants en FCFA</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardhead">
+              <h3>État du stock</h3>
+              <span class="pill" id="stockStatusPill">En direct</span>
+            </div>
+            <div class="muted xs">Quantité totale en magasin (toutes unités confondues en kg/base)</div>
+            <div class="stockbig" id="stocklarge">0</div>
+            <div class="stock-mini-list" id="stockMiniList"></div>
+            <div class="actions" style="margin-top:14px">
+              <button class="btn primary" type="button" data-nav="stock">Gérer les stocks</button>
+              <button class="btn" type="button" data-nav="reports">Voir les rapports</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="cardhead">
+            <h3>Dernières opérations</h3>
+            <button class="btn sm" type="button" data-nav="reports">Rapports complets →</button>
+          </div>
+          <div id="recent"></div>
+        </div>
+      </section>
+
+      <!-- PURCHASES -->
+      <section class="page" id="page-purchases">
+        <div class="notice">Chaque achat met automatiquement à jour le stock et le coût moyen pondéré (CMP) du produit. Vous pouvez aussi suivre les paiements partiels aux fournisseurs.</div>
+        <div class="card formcard">
+          <div class="cardhead">
+            <h3 id="purchaseFormTitle">Nouvel achat de produit agricole</h3>
+            <span class="pill">Entrée de stock</span>
+          </div>
+          <form id="purchaseForm">
+            <input type="hidden" id="peditId">
+            <div class="formgrid">
+              <div class="field">
+                <label for="pdate">Date d'achat</label>
+                <input type="date" id="pdate" required>
+              </div>
+              <div class="field">
+                <label for="pproduct">Produit <button class="btn sm" type="button" id="quickAddProductP" style="padding:2px 7px;font-size:10px">＋ Nouveau</button></label>
+                <select id="pproduct" required></select>
+              </div>
+              <div class="field">
+                <label for="psupplier">Fournisseur</label>
+                <input id="psupplier" list="suppliersList" placeholder="Nom du fournisseur">
+              </div>
+              <div class="field">
+                <label for="pqty">Quantité (<span id="punitLabel">kg</span>)</label>
+                <input id="pqty" type="number" min="0.01" step="0.01" required placeholder="Ex. 3000">
+              </div>
+              <div class="field">
+                <label for="pprice">Prix d'achat (<span class="currencyLabel">FCFA</span> / <span id="punitLabel2">kg</span>)</label>
+                <input id="pprice" type="number" min="0" step="1" required placeholder="Ex. 340">
+              </div>
+              <div class="field">
+                <label for="pcost">Transport et autres frais (<span class="currencyLabel">FCFA</span>)</label>
+                <input id="pcost" type="number" min="0" step="1" value="0">
+              </div>
+              <div class="field">
+                <label for="ppaid">Montant payé (<span class="currencyLabel">FCFA</span>)</label>
+                <input id="ppaid" type="number" min="0" step="1" placeholder="Vide = payé en totalité">
+              </div>
+              <div class="field">
+                <label for="pmethod">Mode de paiement</label>
+                <select id="pmethod">
+                  <option>Espèces</option>
+                  <option>TMoney / Mixx</option>
+                  <option>Flooz</option>
+                  <option>Virement bancaire</option>
+                  <option>Chèque</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="pnote">Lieu / lot / observation</label>
+                <input id="pnote" placeholder="Marché, village, numéro de lot...">
+              </div>
+            </div>
+            <div class="summary">
+              <div>
+                <div class="summary-sub">Coût unitaire effectif : <b id="punitCost">0 FCFA</b></div>
+                <span>Coût total de l'achat (produit + frais)</span>
+              </div>
+              <strong id="ptotal">0 FCFA</strong>
+            </div>
+            <div class="actions" style="margin-top:15px">
+              <button class="btn primary" type="submit" id="purchaseSubmitBtn">Enregistrer l'achat</button>
+              <button class="btn" type="button" id="purchaseCancelBtn">Effacer</button>
+            </div>
           </form>
         </div>
-      </div>
-      <div>
-        <div class="slider" id="mainSlider">
-          <div class="slide active"><img src="goudali.png" alt="Goudali"></div>
-          <div class="slide"><img src="azawak.png" alt="Azawak"></div>
-          <div class="slide"><img src="goudali.png" alt="Elevage"></div>
-        </div>
-      </div>
-    </section>
 
-    <section>
-      <h3 style="color:#fff">Nos produits populaires</h3>
-      <div class="grid">
-        <div class="card">
-          <img src="goudali.png" alt="">
-          <h3>Goudali sélection</h3>
-          <div class="price">450 000 FCFA</div>
-          <p style="color:var(--muted);font-size:13px">Jeune bœuf robuste, idéal pour embouche (200-300 kg à l'achat selon disponibilité).</p>
+        <div class="card" style="margin-top:15px">
+          <div class="cardhead">
+            <h3>Historique des achats</h3>
+            <div class="filters">
+              <input id="psearch" placeholder="Rechercher fournisseur, lot...">
+              <select id="pfilterProduct"><option value="">Tous produits</option></select>
+              <select id="pfilterStatus">
+                <option value="">Tous statuts</option>
+                <option value="paid">Payé</option>
+                <option value="partial">Partiel</option>
+                <option value="unpaid">Impayé</option>
+              </select>
+            </div>
+          </div>
+          <div id="purchasetable"></div>
         </div>
-        <div class="card">
-          <img src="azawak.png" alt="">
-          <h3>Azawak robuste</h3>
-          <div class="price">450 000 FCFA</div>
-          <p style="color:var(--muted);font-size:13px">Race Azawak, excellente rusticité et croissance.</p>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <footer>
-      <div style="margin-top:18px">Contact : <strong>Moov Money +223 96 94 70 45</strong> — WhatsApp : <a href="https://wa.me/22396947045" style="color:var(--gold)">Envoyer message</a></div>
-      <small>© KOUBIYA'S FERM</small>
-    </footer>
+      <!-- SALES -->
+      <section class="page" id="page-sales">
+        <div class="notice">Le stock disponible et le CMP sont vérifiés automatiquement. Les ventes à crédit créent des créances suivies jusqu'au solde complet.</div>
+        <div class="card formcard">
+          <div class="cardhead">
+            <h3 id="saleFormTitle">Enregistrer une vente</h3>
+            <span class="pill" id="saleStockBadge">Disponible : —</span>
+          </div>
+          <form id="saleForm">
+            <input type="hidden" id="seditId">
+            <div class="formgrid">
+              <div class="field">
+                <label for="sdate">Date de vente</label>
+                <input type="date" id="sdate" required>
+              </div>
+              <div class="field">
+                <label for="sproduct">Produit</label>
+                <select id="sproduct" required></select>
+              </div>
+              <div class="field">
+                <label for="sclient">Client</label>
+                <input id="sclient" list="clientsList" placeholder="Nom du client (vide = comptant)">
+              </div>
+              <div class="field">
+                <label for="sqty">Quantité vendue (<span id="sunitLabel">kg</span>)</label>
+                <input id="sqty" type="number" min="0.01" step="0.01" required placeholder="Ex. 1500">
+              </div>
+              <div class="field">
+                <label for="sprice">Prix de vente (<span class="currencyLabel">FCFA</span> / <span id="sunitLabel2">kg</span>)</label>
+                <input id="sprice" type="number" min="0" step="1" required placeholder="Ex. 400">
+              </div>
+              <div class="field">
+                <label for="spaid">Montant encaissé (<span class="currencyLabel">FCFA</span>)</label>
+                <input id="spaid" type="number" min="0" step="1" placeholder="Vide = payé en totalité">
+              </div>
+              <div class="field">
+                <label for="smethod">Mode d'encaissement</label>
+                <select id="smethod">
+                  <option>Espèces</option>
+                  <option>TMoney / Mixx</option>
+                  <option>Flooz</option>
+                  <option>Virement bancaire</option>
+                  <option>Chèque</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="snote">Observation / référence</label>
+                <input id="snote" placeholder="Livraison, bon de commande...">
+              </div>
+            </div>
+            <div class="summary">
+              <div>
+                <div class="summary-sub">Marge brute estimée : <b id="smarginPreview">0 FCFA</b></div>
+                <span>Montant total de la vente</span>
+              </div>
+              <strong id="stotal">0 FCFA</strong>
+            </div>
+            <div class="actions" style="margin-top:15px">
+              <button class="btn primary" type="submit" id="saleSubmitBtn">Valider la vente</button>
+              <button class="btn" type="button" id="saleCancelBtn">Effacer</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top:15px">
+          <div class="cardhead">
+            <h3>Historique des ventes &amp; créances</h3>
+            <div class="filters">
+              <input id="ssearch" placeholder="Rechercher client, réf...">
+              <select id="sfilterProduct"><option value="">Tous produits</option></select>
+              <select id="sfilterStatus">
+                <option value="">Tous statuts</option>
+                <option value="paid">Payée</option>
+                <option value="partial">Partielle</option>
+                <option value="unpaid">Impayée</option>
+              </select>
+            </div>
+          </div>
+          <div id="salestable"></div>
+        </div>
+      </section>
+
+      <!-- EXPENSES -->
+      <section class="page" id="page-expenses">
+        <div class="notice info">Enregistrez vos charges générales hors achats (loyer magasin, salaires, manutention, sacherie, électricité, pertes). Elles sont déduites du résultat net.</div>
+        <div class="card formcard">
+          <div class="cardhead">
+            <h3 id="expenseFormTitle">Nouvelle dépense générale</h3>
+            <span class="pill gold">Charge d'exploitation</span>
+          </div>
+          <form id="expenseForm">
+            <input type="hidden" id="eeditId">
+            <div class="formgrid">
+              <div class="field">
+                <label for="edate">Date</label>
+                <input type="date" id="edate" required>
+              </div>
+              <div class="field">
+                <label for="ecategory">Catégorie</label>
+                <select id="ecategory">
+                  <option>Transport / Livraison</option>
+                  <option>Main-d'œuvre / Manutention</option>
+                  <option>Loyer / Stockage</option>
+                  <option>Sacherie / Emballage</option>
+                  <option>Électricité / Eau / Téléphone</option>
+                  <option>Taxes / Marché</option>
+                  <option>Perte / Freinte</option>
+                  <option>Autre charge</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="eamount">Montant (<span class="currencyLabel">FCFA</span>)</label>
+                <input id="eamount" type="number" min="1" step="1" required placeholder="Ex. 25000">
+              </div>
+              <div class="field">
+                <label for="emethod">Mode de paiement</label>
+                <select id="emethod">
+                  <option>Espèces</option>
+                  <option>TMoney / Mixx</option>
+                  <option>Flooz</option>
+                  <option>Virement bancaire</option>
+                  <option>Chèque</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="enote">Description</label>
+                <input id="enote" required placeholder="Ex. Location entrepôt mois de décembre">
+              </div>
+            </div>
+            <div class="actions" style="margin-top:15px">
+              <button class="btn primary" type="submit" id="expenseSubmitBtn">Enregistrer la dépense</button>
+              <button class="btn" type="button" id="expenseCancelBtn">Effacer</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top:15px">
+          <div class="cardhead">
+            <h3>Historique des dépenses (<span id="expenseTotalLabel">0 FCFA</span>)</h3>
+            <div class="filters">
+              <input id="esearch" placeholder="Rechercher description...">
+              <select id="efilterCat"><option value="">Toutes catégories</option></select>
+            </div>
+          </div>
+          <div id="expensetable"></div>
+        </div>
+      </section>
+
+      <!-- STOCK & PRODUCTS -->
+      <section class="page" id="page-stock">
+        <div class="grid-3">
+          <div class="card metric">
+            <div>
+              <label>Produits suivis</label>
+              <strong id="stockProductCount">0</strong>
+              <small id="stockLowCount">0 alerte(s) stock bas</small>
+            </div>
+            <div class="icon blue" aria-hidden="true">▤</div>
+          </div>
+          <div class="card metric">
+            <div>
+              <label>Volume total en stock</label>
+              <strong id="stocktotal2">0</strong>
+              <small>Somme des unités disponibles</small>
+            </div>
+            <div class="icon" aria-hidden="true">◈</div>
+          </div>
+          <div class="card metric">
+            <div>
+              <label>Valeur estimée au CMP</label>
+              <strong id="stockvalue">0 FCFA</strong>
+              <small>Coût moyen pondéré incluant frais</small>
+            </div>
+            <div class="icon gold" aria-hidden="true">◆</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardhead">
+            <h3>Stock par produit</h3>
+            <button class="btn primary sm" type="button" id="addProductBtn">＋ Ajouter un produit</button>
+          </div>
+          <div id="stocktable"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="cardhead">
+            <h3>Catalogue des produits &amp; seuils d'alerte</h3>
+          </div>
+          <div id="producttable"></div>
+        </div>
+      </section>
+
+      <!-- CONTACTS -->
+      <section class="page" id="page-contacts">
+        <div class="toolbar">
+          <div class="filters">
+            <input id="csearch" placeholder="Rechercher nom, téléphone, localité...">
+            <select id="cfilterType">
+              <option value="">Tous types</option>
+              <option>Client</option>
+              <option>Fournisseur</option>
+              <option>Client et fournisseur</option>
+            </select>
+          </div>
+          <button class="btn primary" type="button" id="addContactBtn">＋ Ajouter un contact</button>
+        </div>
+        <div class="card">
+          <div id="contacttable"></div>
+        </div>
+      </section>
+
+      <!-- INVOICES -->
+      <section class="page" id="page-invoices">
+        <div class="toolbar">
+          <div class="filters">
+            <input id="isearch" placeholder="Rechercher réf, client, produit...">
+            <select id="ifilterStatus">
+              <option value="">Tous statuts</option>
+              <option value="paid">Payées</option>
+              <option value="partial">Partielles</option>
+              <option value="unpaid">Impayées</option>
+            </select>
+          </div>
+          <div class="muted small">Cliquez sur « Aperçu / PDF » pour imprimer ou partager la facture.</div>
+        </div>
+        <div class="card">
+          <div id="invoicetable"></div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="page" id="page-reports">
+        <div class="toolbar">
+          <div class="filters">
+            <select id="rperiod">
+              <option value="all">Toute la période</option>
+              <option value="month">Ce mois</option>
+              <option value="lastmonth">Mois dernier</option>
+              <option value="year">Cette année</option>
+              <option value="custom">Période personnalisée</option>
+            </select>
+            <input type="date" id="rfrom" class="hidden" aria-label="Date de début">
+            <input type="date" id="rto" class="hidden" aria-label="Date de fin">
+          </div>
+          <div class="actions">
+            <button class="btn" type="button" id="exportLedgerCsv">Export CSV Journal</button>
+            <button class="btn" type="button" id="exportStockCsv">Export CSV Stocks</button>
+          </div>
+        </div>
+
+        <div class="reportgrid">
+          <div class="card"><div class="muted xs">Achats cumulés (frais inclus)</div><strong id="rbuys">0 FCFA</strong></div>
+          <div class="card"><div class="muted xs">Ventes cumulées (CA)</div><strong id="rsales">0 FCFA</strong></div>
+          <div class="card"><div class="muted xs">Coût des ventes (CMP mobile)</div><strong id="rcogs">0 FCFA</strong></div>
+          <div class="card"><div class="muted xs">Marge brute estimée</div><strong id="rgross">0 FCFA</strong></div>
+          <div class="card"><div class="muted xs">Charges générales</div><strong id="rgenexp">0 FCFA</strong></div>
+          <div class="card"><div class="muted xs">Résultat net estimé</div><strong id="rmargin">0 FCFA</strong></div>
+          <div class="card"><div class="muted xs">Créances clients (à encaisser)</div><strong id="rdebt">0 FCFA</strong></div>
+          <div class="card"><div class="muted xs">Dettes fournisseurs (à payer)</div><strong id="rpayable">0 FCFA</strong></div>
+          <div class="card"><div class="muted xs">Frais liés aux achats</div><strong id="rexpenses">0 FCFA</strong></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="cardhead">
+            <h3>Performance par produit</h3>
+            <span class="pill blue">CMP chronologique</span>
+          </div>
+          <p class="muted xs" style="margin-top:-6px">Le coût des quantités vendues est calculé au coût moyen pondéré chronologique (les achats ultérieurs ne modifient plus rétroactivement la marge des ventes passées).</p>
+          <div id="reportdetail"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="settings-grid">
+          <div class="card">
+            <div class="cardhead"><h3>Informations de l'entreprise</h3></div>
+            <form id="settingsForm">
+              <div class="formgrid">
+                <div class="field full">
+                  <label for="bizname">Nom de l'entreprise / coopérative</label>
+                  <input id="bizname" placeholder="Ex. Coopérative Agro Togo">
+                </div>
+                <div class="field">
+                  <label for="bizphone">Téléphone / WhatsApp</label>
+                  <input id="bizphone" placeholder="+228 90 00 00 00">
+                </div>
+                <div class="field">
+                  <label for="bizcurrency">Devise</label>
+                  <select id="bizcurrency">
+                    <option value="FCFA">FCFA (XOF)</option>
+                    <option value="XAF">FCFA (XAF)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="GHS">GHS (₵)</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="bizaddress">Ville / Adresse</label>
+                  <input id="bizaddress" placeholder="Lomé / Kara / Atakpamé, Togo">
+                </div>
+                <div class="field full">
+                  <label for="biztax">NIF / RCCM / Numéro d'agrément (factures)</label>
+                  <input id="biztax" placeholder="Optionnel — affiché sur les factures PDF">
+                </div>
+                <div class="field full">
+                  <label for="bizfooter">Note de pied de facture</label>
+                  <input id="bizfooter" placeholder="Ex. Merci pour votre confiance. Paiement via TMoney / Flooz accepté.">
+                </div>
+              </div>
+              <div class="actions" style="margin-top:15px">
+                <button class="btn primary" type="submit">Enregistrer les informations</button>
+              </div>
+            </form>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="cardhead">
+                <h3>Opérateurs locaux &amp; verrouillage PIN</h3>
+                <button class="btn sm" type="button" id="addOperatorBtn">＋ Ajouter</button>
+              </div>
+              <p class="muted xs" style="margin-top:-6px">Permet de tracer qui a saisi chaque opération sur cet appareil et de verrouiller l'écran avec un code PIN local. Pour une vraie authentification sécurisée multi-appareils, activez la synchronisation cloud ci-dessous.</p>
+              <div id="operatorsList"></div>
+            </div>
+
+            <div class="card">
+              <div class="cardhead">
+                <h3>Synchronisation cloud (prêt pour Supabase / API)</h3>
+                <span class="pill" id="cloudStatusPill">Local seul</span>
+              </div>
+              <p class="muted xs" style="margin-top:-6px">L'application fonctionne 100% hors ligne par défaut. Pour connecter plusieurs téléphones/PC avec comptes utilisateurs, hébergez le schéma fourni dans <code>supabase-schema.sql</code> et renseignez vos paramètres publics.</p>
+              <form id="cloudForm">
+                <div class="formgrid">
+                  <div class="field full">
+                    <label for="cloudUrl">URL du projet Supabase / Endpoint REST</label>
+                    <input id="cloudUrl" type="url" placeholder="https://xxxxx.supabase.co">
+                  </div>
+                  <div class="field full">
+                    <label for="cloudKey">Clé publique (anon key)</label>
+                    <input id="cloudKey" type="text" placeholder="eyJhbGciOi...">
+                  </div>
+                </div>
+                <div class="actions" style="margin-top:12px">
+                  <button class="btn sm primary" type="submit">Enregistrer la config</button>
+                  <button class="btn sm" type="button" id="testCloudBtn">Tester la connexion</button>
+                  <button class="btn sm" type="button" id="exportCloudPayloadBtn">Exporter payload sync</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="cardhead"><h3>Sauvegarde, démo &amp; données</h3></div>
+              <p class="muted xs" style="margin-top:-6px">Exportez régulièrement une sauvegarde JSON. La restauration accepte aussi les sauvegardes de la version 1.0 (migration automatique).</p>
+              <div class="actions">
+                <button class="btn" type="button" id="backupBtn">Télécharger JSON</button>
+                <label class="btn">Restaurer JSON<input type="file" id="restorefile" accept=".json,application/json" hidden></label>
+                <button class="btn gold" type="button" id="loadDemoBtn">Charger données démo</button>
+                <button class="btn danger" type="button" id="clearDataBtn">Tout effacer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
-<script>
-// Simple slider
-let slides = document.querySelectorAll('.slide'), idx=0;
-setInterval(function(){ slides[idx].classList.remove('active'); idx = (idx+1)%slides.length; slides[idx].classList.add('active'); }, 4000);
+  <!-- Mobile Bottom Navigation (5 clean items) -->
+  <nav class="mobile-nav" aria-label="Navigation mobile">
+    <button type="button" class="active" data-page="dashboard"><span>▦</span>Accueil</button>
+    <button type="button" data-page="purchases"><span>＋</span>Achats</button>
+    <button type="button" data-page="sales"><span>↗</span>Ventes</button>
+    <button type="button" data-page="stock"><span>▤</span>Stocks</button>
+    <button type="button" id="mobileMoreBtn"><span>≡</span>Plus</button>
+  </nav>
 
-// Quick order simulation
-document.getElementById('orderBtn').addEventListener('click', function(){
-  var name = document.getElementById('qname').value || 'Client';
-  document.getElementById('quickResult').textContent = 'Merci ' + name + ' — nous vous contacterons bientôt au ' + (document.getElementById('qphone').value || '');
-});
-</script>
+  <!-- DataLists for autocomplete -->
+  <datalist id="suppliersList"></datalist>
+  <datalist id="clientsList"></datalist>
+
+  <!-- Modal: Product -->
+  <div class="modalbg" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+    <div class="modal">
+      <div class="modalhead">
+        <h3 id="productModalTitle">Nouveau produit</h3>
+        <button class="close" type="button" data-close="productModal" aria-label="Fermer">×</button>
+      </div>
+      <form id="productForm">
+        <input type="hidden" id="prodEditName">
+        <div class="formgrid">
+          <div class="field full">
+            <label for="prodName">Nom du produit</label>
+            <input id="prodName" required placeholder="Ex. Anacarde, Sésame, Sorgho, Huile de palme">
+          </div>
+          <div class="field">
+            <label for="prodUnit">Unité</label>
+            <select id="prodUnit">
+              <option value="kg">kg</option>
+              <option value="t">tonne (t)</option>
+              <option value="sac 50kg">sac 50kg</option>
+              <option value="sac 100kg">sac 100kg</option>
+              <option value="L">litre (L)</option>
+              <option value="unité">unité</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prodThreshold">Seuil d'alerte stock bas</label>
+            <input id="prodThreshold" type="number" min="0" step="0.01" value="100">
+          </div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <button class="btn primary" type="submit">Enregistrer</button>
+          <button class="btn" type="button" data-close="productModal">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Contact -->
+  <div class="modalbg" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+    <div class="modal">
+      <div class="modalhead">
+        <h3 id="contactModalTitle">Nouveau contact</h3>
+        <button class="close" type="button" data-close="contactModal" aria-label="Fermer">×</button>
+      </div>
+      <form id="contactForm">
+        <input type="hidden" id="ceditId">
+        <div class="formgrid">
+          <div class="field">
+            <label for="cname">Nom complet / Société</label>
+            <input id="cname" required placeholder="Ex. Kofi Mensah">
+          </div>
+          <div class="field">
+            <label for="ctype">Type</label>
+            <select id="ctype">
+              <option>Client</option>
+              <option>Fournisseur</option>
+              <option>Client et fournisseur</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cphone">Téléphone / WhatsApp</label>
+            <input id="cphone" placeholder="+228 ...">
+          </div>
+          <div class="field">
+            <label for="clocation">Localité</label>
+            <input id="clocation" placeholder="Ville ou village">
+          </div>
+          <div class="field full">
+            <label for="cnote">Note</label>
+            <input id="cnote" placeholder="Conditions de paiement, spécialité...">
+          </div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <button class="btn primary" type="submit">Enregistrer</button>
+          <button class="btn" type="button" data-close="contactModal">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Partial Payment -->
+  <div class="modalbg" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+    <div class="modal">
+      <div class="modalhead">
+        <h3 id="paymentModalTitle">Enregistrer un versement</h3>
+        <button class="close" type="button" data-close="paymentModal" aria-label="Fermer">×</button>
+      </div>
+      <div id="paymentSummary" class="notice info"></div>
+      <form id="paymentForm">
+        <input type="hidden" id="payKind">
+        <input type="hidden" id="payRef">
+        <div class="formgrid">
+          <div class="field">
+            <label for="payDate">Date du paiement</label>
+            <input id="payDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="payAmount">Montant (<span class="currencyLabel">FCFA</span>)</label>
+            <input id="payAmount" type="number" min="1" step="1" required>
+          </div>
+          <div class="field">
+            <label for="payMethod">Mode</label>
+            <select id="payMethod">
+              <option>Espèces</option>
+              <option>TMoney / Mixx</option>
+              <option>Flooz</option>
+              <option>Virement bancaire</option>
+              <option>Chèque</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="payNote">Référence / Note</label>
+            <input id="payNote" placeholder="N° reçu ou transaction">
+          </div>
+        </div>
+        <div class="actions" style="margin-top:15px">
+          <button class="btn primary" type="submit">Valider le versement</button>
+          <button class="btn" type="button" id="payFullBtn">Solder tout</button>
+        </div>
+      </form>
+      <div style="margin-top:16px">
+        <div class="muted xs" style="margin-bottom:6px;font-weight:700">Historique des paiements</div>
+        <div id="paymentHistory"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Invoice Preview & PDF Print -->
+  <div class="modalbg" id="invoiceModal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
+    <div class="modal wide">
+      <div class="modalhead">
+        <h3 id="invoiceModalTitle">Aperçu de la facture</h3>
+        <button class="close" type="button" data-close="invoiceModal" aria-label="Fermer">×</button>
+      </div>
+      <div id="invoicePreviewBody"></div>
+      <div class="actions" style="margin-top:15px;justify-content:flex-end">
+        <button class="btn" type="button" id="invoiceWhatsAppBtn">Partager WhatsApp</button>
+        <button class="btn gold hidden" type="button" id="invoicePayBtn">Enregistrer un versement</button>
+        <button class="btn primary" type="button" id="invoicePrintBtn">Imprimer / Enregistrer PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Operator / PIN -->
+  <div class="modalbg" id="operatorModal" role="dialog" aria-modal="true" aria-labelledby="operatorModalTitle">
+    <div class="modal">
+      <div class="modalhead">
+        <h3 id="operatorModalTitle">Opérateur local</h3>
+        <button class="close" type="button" data-close="operatorModal" aria-label="Fermer">×</button>
+      </div>
+      <form id="operatorForm">
+        <div class="formgrid">
+          <div class="field">
+            <label for="opName">Nom</label>
+            <input id="opName" required placeholder="Ex. Ama">
+          </div>
+          <div class="field">
+            <label for="opRole">Rôle</label>
+            <select id="opRole">
+              <option>Admin</option>
+              <option>Gestionnaire</option>
+              <option>Vendeur</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="opPin">Code PIN local (optionnel, 4 à 6 chiffres)</label>
+            <input id="opPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="Ex. 1234">
+          </div>
+        </div>
+        <div class="actions" style="margin-top:15px">
+          <button class="btn primary" type="submit">Ajouter l'opérateur</button>
+          <button class="btn" type="button" data-close="operatorModal">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm -->
+  <div class="modalbg" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal" style="width:min(420px,100%)">
+      <div class="modalhead">
+        <h3 id="confirmTitle">Confirmation</h3>
+        <button class="close" type="button" data-close="confirmModal" aria-label="Fermer">×</button>
+      </div>
+      <p id="confirmMessage" class="small muted"></p>
+      <div class="actions" style="margin-top:16px;justify-content:flex-end">
+        <button class="btn" type="button" data-close="confirmModal">Annuler</button>
+        <button class="btn danger" type="button" id="confirmOkBtn">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Mobile More Menu -->
+  <div class="modalbg" id="moreModal" role="dialog" aria-modal="true" aria-labelledby="moreModalTitle">
+    <div class="modal" style="width:min(420px,100%)">
+      <div class="modalhead">
+        <h3 id="moreModalTitle">Autres rubriques</h3>
+        <button class="close" type="button" data-close="moreModal" aria-label="Fermer">×</button>
+      </div>
+      <div class="more-grid" id="moreGrid">
+        <button class="more-item" type="button" data-page="expenses"><span>−</span>Dépenses</button>
+        <button class="more-item" type="button" data-page="contacts"><span>♙</span>Contacts</button>
+        <button class="more-item" type="button" data-page="invoices"><span>▧</span>Factures</button>
+        <button class="more-item" type="button" data-page="reports"><span>▥</span>Rapports</button>
+        <button class="more-item" type="button" data-page="settings"><span>⚙</span>Paramètres</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lock Screen -->
+  <div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-label="Écran verrouillé">
+    <div class="lock-card">
+      <img src="icons/icon-192.png" alt="AGRI MANAGER" style="width:62px;height:62px;border-radius:16px;margin-bottom:10px">
+      <h2 style="margin:0 0 4px">Session verrouillée</h2>
+      <p class="muted small" style="margin:0 0 16px">Sélectionnez un opérateur et saisissez son code PIN local.</p>
+      <form id="unlockForm" style="display:flex;flex-direction:column;gap:10px;text-align:left">
+        <div class="field">
+          <label for="unlockOp">Opérateur</label>
+          <select id="unlockOp"></select>
+        </div>
+        <div class="field">
+          <label for="unlockPin">Code PIN</label>
+          <input id="unlockPin" type="password" inputmode="numeric" placeholder="PIN (vide si non défini)">
+        </div>
+        <button class="btn primary" type="submit" style="margin-top:6px">Déverrouiller</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dedicated Print Container -->
+  <div id="print-root"></div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toasts" aria-live="polite"></div>
+
+  <script src="app.js"></script>
 </body>
 </html>
