@@ -1,0 +1,17 @@
+AGRI MANAGER — VERSION 2.0
+Application web PWA de gestion commerciale agricole (hors ligne).
+
+NOUVEAUTÉS PRINCIPALES
+- Produits et unités personnalisables + alertes de stock bas
+- Édition et suppression sécurisées (achats, ventes, dépenses, contacts)
+- Paiements partiels & suivi complet des créances clients et dettes fournisseurs
+- Module Dépenses / Charges générales intégré au résultat net
+- Factures PDF imprimables directement depuis l'aperçu (sans blocage popup) + partage WhatsApp
+- CMP chronologique (les achats futurs ne modifient plus les marges passées)
+- Rapports par période + exports CSV sécurisés (Journal et Stocks)
+- Vraies icônes PWA Android/iOS + Service Worker v2 + mode sombre/clair
+- Opérateurs locaux avec code PIN + schéma SQL Supabase inclus (supabase-schema.sql)
+- Migration automatique des sauvegardes JSON de la v1.0
+
+Consultez README.md pour le guide de déploiement (Vercel, Netlify, GitHub Pages)
+et AUDIT.md pour la liste complète des corrections.
