@@ -3,93 +3,193 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>KOUBIYA'S FERM — Accueil</title>
+  <meta name="description" content="KOUBIYA'S FERM — vente de bœufs Goudali et Azawak au Mali. 450 000 FCFA l'unité, livraison régionale, paiement Mobile Money." />
+  <meta name="theme-color" content="#1b2340" />
+  <title>KOUBIYA'S FERM — Bœufs Goudali & Azawak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div class="brand">
-        <img src="logo.png" alt="KOUBIYA'S logo">
-        <div>
-          <h1>KOUBIYA'S FERM</h1>
-          <div style="color:var(--muted);font-size:13px">Vente de bétail — Prix unitaire : <strong class="badge">450 000 FCFA</strong></div>
-        </div>
-      </div>
-      <nav class="nav">
-        <a href="index.html">Accueil</a>
-        <a href="boutique.html">Boutique</a>
-        <a href="apropos.html">À propos</a>
-        <a href="contact.html">Contact</a>
+  <header class="header">
+    <div class="container">
+      <a class="brand" href="#top">
+        <img src="logo.png" alt="" width="40" height="40">
+        <span>KOUBIYA'S FERM</span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a class="hide-sm" href="#produits">Boutique</a>
+        <a class="hide-sm" href="#apropos">À propos</a>
+        <a class="nav-cta" href="#commande">Commander</a>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <section class="hero">
-      <div>
-        <h2 class="lead">Bœufs de qualité — Goudali & Azawak<br>Livraison régionale • Paiement Mobile Money</h2>
-        <p>Nous sélectionnons des animaux robustes, sains et adaptés à l'embouche. Achetez en toute confiance chez KOUBIYA'S FERM.</p>
-        <div style="margin-top:12px">
-          <a class="cta" href="boutique.html">Voir la boutique</a>
-        </div>
-        <div style="margin-top:18px" class="form">
-          <h4 style="margin:0 0 8px 0;color:#fff">Commande rapide</h4>
-          <form id="quickOrder">
-            <input class="input" id="qname" placeholder="Nom complet" required>
-            <input class="input" id="qphone" placeholder="+223 96 94 70 45" required>
-            <select class="input" id="qtype">
-              <option value="goudali">Goudali</option>
-              <option value="azawak">Azawak</option>
-              <option value="croise">Monbelier</option>
-              <option value="croise">Croisé</option>
-            </select>
-            <button class="btn" type="button" id="orderBtn">Demander disponibilité</button>
-            <div id="quickResult" style="margin-top:8px;color:var(--muted)"></div>
-          </form>
-        </div>
+  <main id="top" class="container">
+    <section class="hero" aria-label="Présentation">
+      <div class="slider" id="mainSlider" aria-hidden="true">
+        <div class="slide active"><img src="goudali.png" alt=""></div>
+        <div class="slide"><img src="azawak.png" alt=""></div>
+        <div class="slide"><img src="troupeau.png" alt=""></div>
       </div>
-      <div>
-        <div class="slider" id="mainSlider">
-          <div class="slide active"><img src="goudali.png" alt="Goudali"></div>
-          <div class="slide"><img src="azawak.png" alt="Azawak"></div>
-          <div class="slide"><img src="goudali.png" alt="Elevage"></div>
+
+      <div class="stamp" role="note" aria-label="Prix unitaire : 450 000 FCFA">
+        <small>Prix unitaire</small>
+        <strong>450 000</strong>
+        <small>FCFA</small>
+      </div>
+
+      <div class="slider-dots" id="sliderDots" aria-label="Changer d'image">
+        <button type="button" aria-label="Image 1" aria-current="true"></button>
+        <button type="button" aria-label="Image 2"></button>
+        <button type="button" aria-label="Image 3"></button>
+      </div>
+
+      <div class="hero-content">
+        <span class="eyebrow reveal">Élevage au Mali</span>
+        <h1 class="reveal">Des bœufs robustes, élevés pour l'embouche.</h1>
+        <p class="reveal">Goudali et Azawak sélectionnés un par un pour leur santé et leur croissance. Livraison régionale, paiement par Mobile Money.</p>
+        <div class="hero-actions reveal">
+          <a class="cta" href="#commande">Demander la disponibilité</a>
+          <a class="btn-ghost cta" href="#produits">Voir les races</a>
         </div>
       </div>
     </section>
 
-    <section>
-      <h3 style="color:#fff">Nos produits populaires</h3>
+    <div class="trust">
+      <div><strong>Animaux contrôlés</strong><span>Santé vérifiée avant chaque vente</span></div>
+      <div><strong>Livraison régionale</strong><span>Transport organisé jusqu'à vous</span></div>
+      <div><strong>Mobile Money</strong><span>Paiement simple via Moov Money</span></div>
+    </div>
+
+    <section class="block" id="produits">
+      <div class="section-head">
+        <span class="eyebrow">Boutique</span>
+        <h2>Nos races populaires</h2>
+        <p>Un prix unique et transparent : 450 000 FCFA par tête, quelle que soit la race.</p>
+      </div>
       <div class="grid">
-        <div class="card">
-          <img src="goudali.png" alt="">
-          <h3>Goudali sélection</h3>
-          <div class="price">450 000 FCFA</div>
-          <p style="color:var(--muted);font-size:13px">Jeune bœuf robuste, idéal pour embouche (200-300 kg à l'achat selon disponibilité).</p>
-        </div>
-        <div class="card">
-          <img src="azawak.png" alt="">
-          <h3>Azawak robuste</h3>
-          <div class="price">450 000 FCFA</div>
-          <p style="color:var(--muted);font-size:13px">Race Azawak, excellente rusticité et croissance.</p>
-        </div>
+        <article class="card">
+          <div class="card-media"><img src="goudali.png" alt="Bœuf Goudali blanc dans un pâturage" loading="lazy"></div>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Goudali sélection</h3>
+              <span class="price">450 000 FCFA</span>
+            </div>
+            <p>Jeune bœuf robuste, idéal pour l'embouche. 200 à 300 kg à l'achat selon disponibilité.</p>
+            <div class="tags"><span>200–300 kg</span><span>Embouche</span></div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-media"><img src="azawak.png" alt="Bœuf Azawak brun-roux sur sol sablonneux" loading="lazy"></div>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>Azawak robuste</h3>
+              <span class="price">450 000 FCFA</span>
+            </div>
+            <p>Race Azawak, réputée pour son excellente rusticité et sa croissance rapide.</p>
+            <div class="tags"><span>Rustique</span><span>Croissance rapide</span></div>
+          </div>
+        </article>
       </div>
     </section>
 
-    <footer>
-      <div style="margin-top:18px">Contact : <strong>Moov Money +223 96 94 70 45</strong> — WhatsApp : <a href="https://wa.me/22396947045" style="color:var(--gold)">Envoyer message</a></div>
-      <small>© KOUBIYA'S FERM</small>
-    </footer>
-  </div>
+    <section class="block" id="commande">
+      <div class="order">
+        <div class="order-intro">
+          <span class="eyebrow">Commande rapide</span>
+          <h2>Réservez votre animal</h2>
+          <p>Laissez vos coordonnées, nous vous rappelons pour confirmer la disponibilité et organiser la livraison.</p>
+          <ul>
+            <li>Réponse rapide par téléphone ou WhatsApp</li>
+            <li>Paiement Moov Money au +223 96 94 70 45</li>
+            <li>Choix parmi Goudali, Azawak, Croisé ou Mouton</li>
+          </ul>
+        </div>
+        <form class="form" id="quickOrder" novalidate>
+          <div class="field">
+            <label for="qname">Nom complet</label>
+            <input class="input" id="qname" name="name" autocomplete="name" placeholder="Ex. Amadou Traoré" required>
+          </div>
+          <div class="field">
+            <label for="qphone">Téléphone</label>
+            <input class="input" id="qphone" name="phone" type="tel" autocomplete="tel" placeholder="+223 00 00 00 00" required>
+          </div>
+          <div class="field">
+            <label for="qtype">Race souhaitée</label>
+            <select class="input" id="qtype" name="type">
+              <option value="Goudali">Goudali</option>
+              <option value="Azawak">Azawak</option>
+              <option value="Croisé">Croisé</option>
+              <option value="Mouton (bélier)">Mouton (bélier)</option>
+            </select>
+          </div>
+          <button class="btn" type="submit">Demander la disponibilité</button>
+          <div id="quickResult" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="block" id="apropos">
+      <div class="about">
+        <img src="troupeau.png" alt="Troupeau de zébus guidé par un berger au coucher du soleil" loading="lazy">
+        <div class="about-text">
+          <span class="eyebrow">À propos</span>
+          <h2 style="font-size:clamp(28px,4.5vw,42px);font-weight:800">Un élevage familial, une sélection exigeante.</h2>
+          <p>Chez KOUBIYA'S FERM, chaque animal est choisi pour sa robustesse et son adaptation au climat sahélien. Nous accompagnons nos clients, éleveurs comme particuliers, de la sélection jusqu'à la livraison.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-top">
+        <h2>Une question ?<br>Écrivez-nous.</h2>
+        <div class="contact-list">
+          <div>Moov Money : <strong>+223 96 94 70 45</strong></div>
+          <div>WhatsApp : <a href="https://wa.me/22396947045" target="_blank" rel="noopener">Envoyer un message</a></div>
+        </div>
+      </div>
+      <small>© KOUBIYA'S FERM — Vente de bétail au Mali</small>
+    </div>
+  </footer>
 
 <script>
-// Simple slider
-let slides = document.querySelectorAll('.slide'), idx=0;
-setInterval(function(){ slides[idx].classList.remove('active'); idx = (idx+1)%slides.length; slides[idx].classList.add('active'); }, 4000);
+(function () {
+  var slides = document.querySelectorAll('.slide');
+  var dots = document.querySelectorAll('#sliderDots button');
+  var idx = 0, timer;
+  function show(n) {
+    slides[idx].classList.remove('active');
+    dots[idx].removeAttribute('aria-current');
+    idx = n;
+    slides[idx].classList.add('active');
+    dots[idx].setAttribute('aria-current', 'true');
+  }
+  function start() { timer = setInterval(function () { show((idx + 1) % slides.length); }, 5000); }
+  dots.forEach(function (d, i) {
+    d.addEventListener('click', function () { clearInterval(timer); show(i); start(); });
+  });
+  start();
 
-// Quick order simulation
-document.getElementById('orderBtn').addEventListener('click', function(){
-  var name = document.getElementById('qname').value || 'Client';
-  document.getElementById('quickResult').textContent = 'Merci ' + name + ' — nous vous contacterons bientôt au ' + (document.getElementById('qphone').value || '');
-});
+  document.getElementById('quickOrder').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('qname').value.trim();
+    var phone = document.getElementById('qphone').value.trim();
+    var type = document.getElementById('qtype').value;
+    var out = document.getElementById('quickResult');
+    if (!name || !phone) { out.textContent = 'Merci de renseigner votre nom et votre téléphone.'; return; }
+    var msg = 'Bonjour, je suis ' + name + ' (' + phone + '). Je souhaite un ' + type + ' à 450 000 FCFA. Est-il disponible ?';
+    out.textContent = 'Merci ' + name + ', nous vous contacterons au ' + phone + '. ';
+    var a = document.createElement('a');
+    a.href = 'https://wa.me/22396947045?text=' + encodeURIComponent(msg);
+    a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Envoyer aussi sur WhatsApp';
+    out.appendChild(a);
+  });
+})();
 </script>
 </body>
 </html>
